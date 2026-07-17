@@ -61,6 +61,8 @@ def delete_job(
     import crud.job as crud_job
     from services.file_manager import clean_job_directory
 
+import utils.transport
+import utils.session
     job = crud_job.get_job(db, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
