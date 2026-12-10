@@ -9,7 +9,6 @@ wheels/
 # Virtual environments
 .venv
 
+.env
 downloads/
 models_cache/
-config.bat
-node_modules
