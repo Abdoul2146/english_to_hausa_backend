@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     CLOUDINARY_API_SECRET: Optional[str] = None
 
     # API Keys for hosted inference (free tiers)
-    HF_TOKEN: str = ""
+    GROQ_API_KEY: str = ""
+    GROQ_WHISPER_MODEL: str = "whisper-large-v3-turbo"
     GEMINI_API_KEY: str = ""
 
     # Base URL for constructing absolute download URLs

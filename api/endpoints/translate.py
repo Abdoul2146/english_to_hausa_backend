@@ -7,33 +7,14 @@ import crud.job as crud_job
 from services.transcriber import transcribe_audio
 from services.translator import translate_text, translate_segments
 from models.config import settings
-from pathlib import Path
-import httpx
-import tempfile
-import uuid
 from typing import Optional, List
 
 router = APIRouter(prefix="/translate", tags=["Stage 2: Translate"])
 
 async def run_transcribe_pipeline(job_id: str, audio_url: str, db_session: Session):
     try:
-        crud_job.update_job_status(db_session, job_id, "processing", "fetching_audio", 10.0, "Fetching input audio stream...")
-        
-        # Download audio to a temp location
-        temp_dir = Path(tempfile.gettempdir())
-        local_audio_path = temp_dir / f"input_{uuid.uuid4()}.wav"
-        
-        async with httpx.AsyncClient() as client:
-            resp = await client.get(audio_url)
-            resp.raise_for_status()
-            local_audio_path.write_bytes(resp.content)
-            
-        crud_job.update_job_status(db_session, job_id, "processing", "whisper_inference", 50.0, "Running Whisper transcription...")
-        transcription_result = transcribe_audio(local_audio_path)
-        
-        # Clean up temp file
-        if local_audio_path.exists():
-            local_audio_path.unlink()
+        crud_job.update_job_status(db_session, job_id, "processing", "whisper_inference", 50.0, "Running Groq Whisper transcription...")
+        transcription_result = await transcribe_audio(audio_url)
             
         crud_job.complete_job(
             db_session,
@@ -43,7 +24,7 @@ async def run_transcribe_pipeline(job_id: str, audio_url: str, db_session: Sessi
                 "segments": transcription_result["segments"],
                 "metadata": {
                     "word_count_original": len(transcription_result["full_text"].split()),
-                    "model": "openai/whisper-small"
+                    "model": settings.GROQ_WHISPER_MODEL
                 }
             }
         )

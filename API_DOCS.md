@@ -193,7 +193,7 @@ When `status` is `completed`, the `output_payload` contains the English transcri
     ],
     "metadata": {
       "word_count_original": 1500,
-      "model": "openai/whisper-small"
+      "model": "whisper-large-v3-turbo"
     }
   }
 }
