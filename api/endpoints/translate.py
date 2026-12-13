@@ -5,7 +5,7 @@ from schema.api_schemas import AudioTranscribeRequest, TextTranslateRequest, Job
 from schema.job_schemas import JobResponse
 import crud.job as crud_job
 from services.transcriber import transcribe_audio
-from services.translator import translate_text, translate_segments
+from services.translator import translate_text_detailed, translate_segments_detailed
 from models.config import settings
 from typing import Optional, List
 
@@ -40,11 +40,11 @@ async def run_translate_pipeline(
     db_session: Session
 ):
     try:
-        crud_job.update_job_status(db_session, job_id, "processing", "gemini_translation", 50.0, "Running Gemini translation...")
+        crud_job.update_job_status(db_session, job_id, "processing", "translation", 50.0, "Running English to Hausa translation...")
         
         if segments:
             # Segment-by-segment translation preserving timestamps
-            translated_segments = translate_segments(segments, source_lang, target_lang)
+            translated_segments, engine = translate_segments_detailed(segments, source_lang, target_lang)
             hausa_text = " ".join([seg["text"] for seg in translated_segments if seg["text"].strip()])
             
             crud_job.complete_job(
@@ -55,13 +55,13 @@ async def run_translate_pipeline(
                     "segments": translated_segments,
                     "metadata": {
                         "word_count_hausa": len(hausa_text.split()),
-                        "model": "google/gemini-2.5-flash"
+                        "model": engine
                     }
                 }
             )
         elif text:
             # Plain text translation
-            hausa_text = translate_text(text, source_lang, target_lang)
+            hausa_text, engine = translate_text_detailed(text, source_lang, target_lang)
             
             crud_job.complete_job(
                 db_session,
@@ -71,7 +71,7 @@ async def run_translate_pipeline(
                     "segments": [{"start": 0.0, "end": 0.0, "text": hausa_text}],
                     "metadata": {
                         "word_count_hausa": len(hausa_text.split()),
-                        "model": "google/gemini-2.5-flash"
+                        "model": engine
                     }
                 }
             )
